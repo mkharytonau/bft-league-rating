@@ -52,11 +52,18 @@
 				</ul>
 			</li>
 			<li>
-				<a href="#comparison">🚀 Сравнение 2023, 2024, 2025, 2026 </a>
+				<a href="#comparison">🚀 Сравнение 2023, 2024, 2025 и 2026</a>
+				<ul>
+					<li><a href="#comparison-licenses">Количество выданных лицензий по годам</a></li>
+					<li><a href="#comparison-participants">Количество участников по годам</a></li>
+					<li><a href="#comparison-competitions">Количество проведённых соревнований по годам</a></li>
+				</ul>
+			</li>
 		</ul>
 	</div>
 
 	<h2 id="general">Общее за сезон</h2>
+	<p>Всего проведено соревнований: <span id="general-total-competitions">14</span></p>
 	<p>Всего участников на всех соревнованиях: <span id="general-total-participants"></span></p>
 	<p>Среди них с лицензией: <span id="general-total-participants-with-license"></span></p>
 	<p>Всего выдано лицензий: <span id="general-total-licenses"></span></p>
@@ -80,8 +87,10 @@
 	<div id="plot-participation-stats-women" style="width: 100%; height: 500px;"></div>
 	<div id="list-participation-stats-women"></div>
 
-	<h2 id="comparison">🚀 Сравнение 2023, 2024 и 2026</h2>
-	<p>Наполнится по завершению сезона 2026</p>
+	<h2 id="comparison">🚀 Сравнение 2023, 2024, 2025 и 2026</h2>
+	<div id="comparison-licenses" style="width: 100%; height: 500px;"></div>
+	<div id="comparison-participants" style="width: 100%; height: 500px;"></div>
+	<div id="comparison-competitions" style="width: 100%; height: 500px;"></div>
 
 	<script>
 		// Load data from both JSON files
@@ -125,6 +134,9 @@
 					}
 				};
 
+				if (menData.unique.competitions != null) {
+					document.getElementById('general-total-competitions').textContent = menData.unique.competitions;
+				}
 				document.getElementById('general-total-participants').textContent = totalData.participants;
 				document.getElementById('general-total-participants-with-license').textContent = totalData.categories.license['С лицензией'];
 				document.getElementById('general-total-licenses').textContent = `${menData.unique.licenses + womenData.unique.licenses} (мужчины: ${menData.unique.licenses}, женщины: ${womenData.unique.licenses})`;
@@ -423,6 +435,89 @@
 						l: 40,
 						r: 0,
 					}
+				});
+
+				// Comparison: 2023 and 2024 values follow the 2025 statistics page;
+				// 2025 values come from that season's statistics JSON files.
+				const years = [2023, 2024, 2025, 2026];
+				const menLicenses = [103, 97, 99, menData.unique.licenses];
+				const womenLicenses = [14, 16, 14, womenData.unique.licenses];
+				const licensesComparisonTraces = [{
+					x: years,
+					y: menLicenses,
+					text: menLicenses,
+					name: 'Мужчины',
+					type: 'bar'
+				}, {
+					x: years,
+					y: womenLicenses,
+					text: womenLicenses,
+					name: 'Женщины',
+					type: 'bar'
+				}];
+
+				Plotly.newPlot('comparison-licenses', licensesComparisonTraces, {
+					title: {
+						text: 'Количество выданных лицензий по годам',
+						font: { size: titleFontSize }
+					},
+					xaxis: { tickvals: years },
+					yaxis: { title: { text: 'Количество выданных лицензий', font: { size: axisTitleFontSize } } },
+					legend: {
+						font: { size: legendFontSize },
+						orientation: 'h',
+						traceorder: 'normal'
+					},
+					barmode: 'stack',
+					margin: { l: 40, r: 0 }
+				});
+
+				const licensedParticipants = [382, 430, 495, totalData.categories.license['С лицензией']];
+				const allParticipants = [1211, 1410, 1564, totalData.participants];
+				const participantsComparisonTraces = [{
+					x: years,
+					y: licensedParticipants,
+					text: licensedParticipants,
+					name: 'Лицензированные',
+					type: 'bar'
+				}, {
+					x: years,
+					y: allParticipants,
+					text: allParticipants,
+					name: 'Всего',
+					type: 'bar'
+				}];
+
+				Plotly.newPlot('comparison-participants', participantsComparisonTraces, {
+					title: {
+						text: 'Количество участников по годам',
+						font: { size: titleFontSize }
+					},
+					xaxis: { tickvals: years },
+					yaxis: { title: { text: 'Количество участников', font: { size: axisTitleFontSize } } },
+					legend: {
+						font: { size: legendFontSize },
+						orientation: 'h',
+						traceorder: 'normal'
+					},
+					margin: { l: 40, r: 0 }
+				});
+
+				const competitionCounts = [13, 13, 13, menData.unique.competitions ?? 14];
+				Plotly.newPlot('comparison-competitions', [{
+					x: years,
+					y: competitionCounts,
+					text: competitionCounts,
+					textposition: 'outside',
+					type: 'bar'
+				}], {
+					title: {
+						text: 'Количество проведённых соревнований по годам',
+						font: { size: titleFontSize }
+				},
+					xaxis: { tickvals: years },
+					yaxis: { title: { text: 'Количество соревнований', font: { size: axisTitleFontSize } }, dtick: 1, rangemode: 'tozero' },
+					margin: { l: 40, r: 0 }
 				});
 
 				// Participation men

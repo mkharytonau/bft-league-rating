@@ -1,6 +1,7 @@
 {
   "unique" : {
-    "licenses" : 32
+    "licenses" : 32,
+    "competitions" : 14
   },
   "total" : {
     "participants" : 393,

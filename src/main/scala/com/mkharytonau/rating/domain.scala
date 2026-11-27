@@ -219,7 +219,8 @@ object domain {
 
   @derive(encoder)
   final case class UniqueStatistics(
-      licenses: Int
+      licenses: Int,
+      competitions: Int
   )
 
   @derive(encoder)

@@ -10,7 +10,8 @@ object StatisticsCaclulator {
       rating: Rating
   ): Statistics = {
     val unique = UniqueStatistics(
-      licenses = licenses.distinct.size
+      licenses = licenses.distinct.size,
+      competitions = competitions.size
     )
 
     val eventsStatistics =
